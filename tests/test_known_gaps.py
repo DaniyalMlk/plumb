@@ -16,7 +16,7 @@ import pytest
 
 import plumb
 from plumb import Restatement, find_balance_breaks
-from plumb.cli import build_parser
+from plumb.cli import build_parser, main
 
 from .conftest import fact
 
@@ -42,16 +42,18 @@ def only_us_gaap_concept_names() -> None:
     assert find_balance_breaks(ifrs) == []
 
 
-def no_sweep_across_companies() -> None:
-    with pytest.raises(SystemExit):
-        build_parser().parse_args(["check", "--cik", "320193", "789019"])
+def a_sweep_takes_ciks_not_tickers(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Called through the command, so a ticker lookup arriving under any name fails this."""
+    listing = tmp_path_factory.mktemp("gaps") / "ciks.txt"
+    listing.write_text("AAPL\n")
+    assert main(["sweep", "--ciks", str(listing), "--user-agent", "t (a@b.co)"]) == 2
 
 
-GAPS: tuple[tuple[str, Callable[[], None]], ...] = (
+GAPS: tuple[tuple[str, Callable[..., None]], ...] = (
     ("Segments are not checked.", segments_are_not_checked),
     ("A restatement is not explained.", a_restatement_is_not_explained),
     ("Only US GAAP concept names.", only_us_gaap_concept_names),
-    ("No sweep across companies.", no_sweep_across_companies),
+    ("A sweep takes CIKs, not tickers.", a_sweep_takes_ciks_not_tickers),
 )
 
 
@@ -62,8 +64,13 @@ def rendered_bullets() -> list[str]:
 
 
 @pytest.mark.parametrize("line, predicate", GAPS, ids=[line for line, _ in GAPS])
-def test_the_gap_is_still_real(line: str, predicate: Callable[[], None]) -> None:
-    predicate()
+def test_the_gap_is_still_real(
+    line: str, predicate: Callable[..., None], tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    if "tmp_path_factory" in predicate.__code__.co_varnames[: predicate.__code__.co_argcount]:
+        predicate(tmp_path_factory)
+    else:
+        predicate()
 
 
 def test_the_page_and_the_predicates_list_the_same_gaps() -> None:
