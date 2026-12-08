@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# The distribution name is not the import name: `plumb` is taken on the index
+# by an unrelated project, so this publishes as `plumb-filings` while
+# `import plumb` and the `plumb` command are unchanged.
+name = "plumb-filings"
+version = "0.1.0"
+description = "Check whether a company's reported numbers agree with each other, from SEC XBRL data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Daniyal" }]
+keywords = ["sec", "edgar", "xbrl", "restatements", "forensic-accounting", "financial-statements"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Accounting",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "mypy>=1.8", "ruff>=0.16,<0.17"]
+
+[project.scripts]
+plumb = "plumb.cli:main"
+plumb-filings = "plumb.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/DaniyalMlk/plumb"
+Source = "https://github.com/DaniyalMlk/plumb"
+Issues = "https://github.com/DaniyalMlk/plumb/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plumb = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src/plumb", "tests", "examples"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PIE"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+# `tomllib` entered the standard library in 3.11 and mypy resolves imports
+# against the interpreter it runs under. The one test that imports it is
+# skipped on 3.10; this stops the type check failing there for the same reason.
+[[tool.mypy.overrides]]
+module = ["tomllib"]
+ignore_missing_imports = true
