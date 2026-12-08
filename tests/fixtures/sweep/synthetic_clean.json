@@ -1,0 +1,8 @@
+{
+  "entityName": "Synthetic Clean Co",
+  "tag": "Assets",
+  "units": {"USD": [
+    {"end": "2019-12-31", "val": 500000000, "accn": "c-20-1", "form": "10-K", "filed": "2020-02-20"},
+    {"end": "2019-12-31", "val": 500000000, "accn": "c-21-1", "form": "10-K", "filed": "2021-02-18"}
+  ]}
+}
