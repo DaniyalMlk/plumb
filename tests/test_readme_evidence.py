@@ -78,3 +78,12 @@ def test_the_suite_size_is_not_wildly_stale() -> None:
     assert found is not None, collected.stdout[-400:]
     actual = int(found.group(1))
     assert 0.75 * actual <= stated <= 1.25 * actual, f"README says {stated}, there are {actual}"
+
+
+def test_the_sweep_block_is_what_the_command_prints(capsys: pytest.CaptureFixture[str]) -> None:
+    """Compared up to the unreadable section, whose wording belongs to the JSON parser."""
+    assert main(["sweep", "--dir", str(ROOT / "tests" / "fixtures" / "sweep")]) == 1
+    printed = capsys.readouterr().out
+    transcript = printed.split("\n\nCould not be read")[0].strip()
+    assert transcript.count("\n") >= 5
+    assert transcript in README

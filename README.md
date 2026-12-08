@@ -50,7 +50,7 @@ values.
 python examples/evidence.py     # every figure above, non-zero if one moves
 ```
 
-Behind them: 89 tests on Python 3.10 through 3.13.
+Behind them: 110 tests on Python 3.10 through 3.13.
 
 ## The two checks
 
@@ -84,8 +84,32 @@ plumb check --cik 320193 --json              # both, machine-readable
 plumb restatements --cik 320193 --min-absolute 1e9 --min-relative 0.05
 ```
 
-Exit status is 0 when clean, 1 when there are findings and 2 on an error, so it
-composes with a shell loop over a list of companies.
+Exit status is 0 when clean, 1 when there are findings and 2 on an error.
+
+### Across many companies
+
+```bash
+plumb sweep --ciks ciks.txt        # one CIK per line, fetched from the SEC
+plumb sweep --dir saved_payloads/  # or a directory of saved JSON
+```
+
+```
+4 companies: 1 clean, 2 with findings, 1 unreadable
+
+2 restatement(s), unannounced first:
+
+  UNANNOUNCED   -20.0%      800m -> 640m      Revenues 2019-01-01..2019-12-31  Synthetic Quiet Co (synthetic_quiet)
+  amended        -8.6%    39.6bn -> 36.2bn    Assets 2008-09-27  Apple Inc. (apple)
+```
+
+That output is from `tests/fixtures/sweep`, where the Apple entry is real and
+the two `Synthetic` companies are made up to exercise the ordering.
+
+A revision nothing announced ranks ahead of an amended one, whatever their
+sizes, and a company that could not be read is listed and counted on its own
+rather than dropped: leaving it out would shrink the denominator and flatter
+the clean share. A sweep with no findings and one unreadable company exits 2,
+because nothing was established as clean.
 
 ```python
 from plumb import SecClient, facts_from_company_facts, find_restatements
@@ -107,7 +131,8 @@ for r in find_restatements(facts):
   A finding is a reason to read the filing, not a conclusion about it.
 - **Only US GAAP concept names.** The balance check looks for `Assets` and
   `LiabilitiesAndStockholdersEquity`; IFRS filers tag differently.
-- **No sweep across companies.** One company per invocation.
+- **A sweep takes CIKs, not tickers.** The list has to be central index keys;
+  nothing here maps `AAPL` to `320193`.
 
 ## Licence
 

@@ -35,6 +35,15 @@ from .restatement import (
     find_restatements,
     is_material,
 )
+from .sweep import (
+    CompanyResult,
+    RankedRestatement,
+    SweepReport,
+    check_payload,
+    rank_restatements,
+    render_sweep,
+    sweep,
+)
 
 __version__ = "0.1.0"
 
@@ -47,14 +56,18 @@ __all__ = [
     "MIN_RELATIVE",
     "TOLERANCE",
     "BalanceBreak",
+    "CompanyResult",
     "Fact",
     "ParseError",
     "Period",
     "PlumbError",
+    "RankedRestatement",
     "Restatement",
     "SecClient",
+    "SweepReport",
     "ValidationError",
     "__version__",
+    "check_payload",
     "facts_from_company_concept",
     "facts_from_company_facts",
     "find_balance_breaks",
@@ -62,6 +75,9 @@ __all__ = [
     "format_amount",
     "group_by_period",
     "is_material",
+    "rank_restatements",
     "render_balance_breaks",
     "render_restatements",
+    "render_sweep",
+    "sweep",
 ]

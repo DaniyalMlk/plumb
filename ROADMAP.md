@@ -38,9 +38,23 @@ improved by running it on five hundred.
 - [x] An SEC client that requires a contact string and paces its requests
 - [x] Every README figure recomputed by `examples/evidence.py`
 
+## Phase 5 — A sweep, and a ranking
+
+- [x] `plumb sweep` over a directory of saved payloads or a file of CIKs
+- [x] A company that cannot be read is kept as its own outcome and counted,
+      never dropped and never reported as clean
+- [x] Only load failures are recoverable; a bug surfaces instead of being
+      recorded as an unreadable company
+- [x] Unannounced revisions ranked ahead of amended ones whatever their sizes,
+      then by relative change, with a revision from zero sorting largest
+- [x] Exit status 2 for a run with no findings and an unreadable company
+- [x] The known-gaps line this closes had a predicate that still passed: it
+      tested `check --cik A B`, and the feature arrived as a different command.
+      Replaced by a predicate that goes through the command it describes
+
 ## Next
 
-- [ ] A sweep across a list of companies, with a summary of what was found
+- [ ] A ticker-to-CIK lookup, so a sweep can be given symbols
 - [ ] Segment revenues against the reported total, from the dimensional data
 - [ ] IFRS concept names for the balance check
 - [ ] Classifying a restatement by the note that accompanies it
