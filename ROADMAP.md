@@ -1,0 +1,46 @@
+# Roadmap
+
+A tool for checking whether a company's reported figures agree with each
+other, using the SEC's XBRL data. The phases build the comparison first and the
+breadth afterwards, because a check that is wrong on one company is not
+improved by running it on five hundred.
+
+## Phase 1 — Facts that remember their filing
+
+- [x] `Fact` and `Period`, with the accession number, form type and filing
+      date kept on every fact and never collapsed
+- [x] An instant and a duration ending on the same day are different periods
+- [x] Parsers for the company-concept and company-facts endpoints
+- [x] A malformed payload is refused rather than skipped, since a filing that
+      cannot be read must not be reported as clean
+
+## Phase 2 — Restatements
+
+- [x] Grouping by concept, unit and period, and deliberately not by filing
+- [x] A two-floor materiality rule, absolute and relative, each tested at its
+      edge and each shown to mislead alone
+- [x] Every revision measured from the original rather than from its neighbour
+- [x] An amended filing told apart from an unannounced later revision
+- [x] Checked against Apple's 2008 total assets: 39.6bn restated to 36.2bn
+
+## Phase 3 — The balance identity
+
+- [x] Assets against liabilities plus equity, compared inside one filing
+- [x] A missing side is an absence of evidence and not a break
+- [x] The tolerance set to absorb floating-point noise and nothing else: the
+      first value chosen forgave $300 on a $300bn total, against a docstring
+      claiming agreement to the dollar
+
+## Phase 4 — A command and a client
+
+- [x] `plumb restatements`, `balance` and `check`, from a CIK or a saved file
+- [x] Exit status 0, 1 and 2 for clean, findings and error
+- [x] An SEC client that requires a contact string and paces its requests
+- [x] Every README figure recomputed by `examples/evidence.py`
+
+## Next
+
+- [ ] A sweep across a list of companies, with a summary of what was found
+- [ ] Segment revenues against the reported total, from the dimensional data
+- [ ] IFRS concept names for the balance check
+- [ ] Classifying a restatement by the note that accompanies it
